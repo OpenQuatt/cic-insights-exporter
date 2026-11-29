@@ -8,6 +8,7 @@ import threading
 import webbrowser
 from dataclasses import asdict
 from datetime import datetime
+from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -18,6 +19,7 @@ from quatt import ImporterError, QuattClient, cic_address
 
 
 ROOT = Path(__file__).resolve().parent
+APP_VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
@@ -210,7 +212,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes(200, content, "application/json", filename)
         elif self.path in ASSETS:
             name, content_type = ASSETS[self.path]
-            self.send_bytes(200, (ROOT / name).read_bytes(), content_type)
+            content = (ROOT / name).read_bytes()
+            if self.path == "/":
+                content = content.replace(b"{{APP_VERSION}}", escape(APP_VERSION).encode("utf-8"), 1)
+            self.send_bytes(200, content, content_type)
         else:
             self.send_json(404, {"error": "Pagina niet gevonden."})
 

@@ -9,7 +9,7 @@ from urllib.request import ProxyHandler, build_opener
 
 import certifi
 
-from importer import ImporterServer, Session
+from importer import APP_VERSION, ImporterServer, Session
 from quatt import JsonTransport, QuattClient
 
 
@@ -91,7 +91,7 @@ def self_test():
     opener = build_opener(ProxyHandler({}))
     with running_server() as server:
         for route, marker in (
-            ("/", b"CiC-historie overzetten"),
+            ("/", f"Versie {APP_VERSION}".encode("utf-8")),
             ("/app.js", b"discover-button"),
             ("/style.css", b"--oq-brand-accent"),
         ):
