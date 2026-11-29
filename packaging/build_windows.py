@@ -17,7 +17,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 APP_NAME = "OpenQuatt CiC Insights"
-FILES = ("desktop.py", "importer.py", "discovery.py", "quatt.py", "mobile_config.py", "history.py", "index.html", "style.css", "app.js", "LICENSE")
+FILES = ("desktop.py", "importer.py", "discovery.py", "quatt.py", "mobile_config.py", "history.py", "index.html", "style.css", "app.js", "LICENSE", "README.md")
 TARGETS = {"amd64": "x86_64-windows-gnu", "arm64": "aarch64-windows-gnu"}
 
 
@@ -75,7 +75,6 @@ def build(python_archive, zig, arch, destination):
         app.mkdir()
         for name in FILES:
             shutil.copy2(ROOT / name, app)
-        shutil.copytree(ROOT / "LICENSES", app / "LICENSES")
         for name in ("certifi", "ifaddr", "tzdata"):
             copy_package(name, app)
 

@@ -20,7 +20,7 @@ PYINSTALLER_CONFIG_DIR="$scratch/cache" "$build_python" -m PyInstaller \
   --name "$app_name" --osx-bundle-identifier io.github.openquatt.cic-insights \
   --icon "$PWD/packaging/openquatt-icon.png" \
   --add-data "$PWD/index.html:." --add-data "$PWD/style.css:." --add-data "$PWD/app.js:." \
-  --add-data "$PWD/LICENSE:notices" --add-data "$PWD/LICENSES:notices/third-party" \
+  --add-data "$PWD/LICENSE:notices" --add-data "$PWD/README.md:notices" \
   --add-data "$python_license:notices" \
   --collect-data tzdata --copy-metadata tzdata --copy-metadata certifi --copy-metadata ifaddr \
   --specpath "$scratch" --workpath "$scratch/build" --distpath "$scratch/dist" desktop.py

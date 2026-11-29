@@ -45,7 +45,7 @@ De export bevat dagtotalen voor elektriciteitsverbruik en warmteproductie, met k
 
 De webinterface is alleen bereikbaar vanaf dezelfde computer. De zoekknop kijkt naar de lokale JSON-feed op het actieve IPv4-netwerksegment, maximaal binnen de eigen /24. Als de eerste ronde niets vindt, probeert de importer het nog één keer. Bij het koppelen maakt de tool een mobiel profiel met de naam **OpenQuatt Importer** aan bij Quatt. De sessietokens staan alleen in het geheugen en verdwijnen wanneer je de tool afsluit of **Nieuwe sessie** kiest. Het mobiele profiel kan bij Quatt gekoppeld blijven. Het JSON-bestand bevat alleen importgegevens en het opgevraagde datumbereik.
 
-De koppeling gebruikt de onofficiële Quatt Mobile API en is gebaseerd op code uit [home-assistant-quatt](https://github.com/marcoboers/home-assistant-quatt). De oorspronkelijke MIT-kennisgeving staat in [LICENSES/MIT-marcoboers.txt](LICENSES/MIT-marcoboers.txt). Het importformaat volgt de [OpenQuatt Insights-export](https://github.com/OpenQuatt/home-assistant-openquatt/blob/main/tools/quatt-insights-export/README.md).
+De koppeling gebruikt de onofficiële Quatt Mobile API en is gebaseerd op code uit [home-assistant-quatt](https://github.com/marcoboers/home-assistant-quatt). Het importformaat volgt de [OpenQuatt Insights-export](https://github.com/OpenQuatt/home-assistant-openquatt/blob/main/tools/quatt-insights-export/README.md).
 
 ## Testen
 
@@ -71,4 +71,30 @@ Zie [RELEASING.md](RELEASING.md) voor het uitbrengen van een release.
 
 ## Licentie
 
-Het project gebruikt [GPL-3.0](LICENSE). De desktopbundels bevatten de projectlicentie en de oorspronkelijke MIT-kennisgeving.
+Het project gebruikt [GPL-3.0](LICENSE). De desktopbundels bevatten de projectlicentie en deze README met de MIT-vermelding.
+
+### MIT-vermelding van home-assistant-quatt
+
+```text
+MIT License
+
+Copyright (c) 2019 - 2023  Marco Boers @marcoboers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
