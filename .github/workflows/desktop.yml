@@ -1,0 +1,114 @@
+name: Desktop-app testen en bouwen
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: python -m unittest discover -s tests -v
+
+  builds:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: tests
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      PYTHON_VERSION: "3.14.6"
+      ZIG_VERSION: "0.15.2"
+    steps:
+      - uses: actions/checkout@v6
+      - name: Bouwgereedschap en Python ophalen
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          python_url="https://www.python.org/ftp/python/$PYTHON_VERSION"
+          curl --fail --silent --show-error --location --retry 3 "$python_url/python-$PYTHON_VERSION-macos11.pkg" --output python-macos.pkg
+          curl --fail --silent --show-error --location --retry 3 "$python_url/python-$PYTHON_VERSION-embed-amd64.zip" --output "python-$PYTHON_VERSION-embed-amd64.zip"
+          curl --fail --silent --show-error --location --retry 3 "$python_url/python-$PYTHON_VERSION-embed-arm64.zip" --output "python-$PYTHON_VERSION-embed-arm64.zip"
+          curl --fail --silent --show-error --location --retry 3 "https://ziglang.org/download/$ZIG_VERSION/zig-aarch64-macos-$ZIG_VERSION.tar.xz" --output zig.tar.xz
+          shasum -a 256 -c <<CHECKSUMS
+          d3c9fff52214847e4fab03e9eaf53dd2a8e51e3534aa0b61f201b749f86bef28  python-macos.pkg
+          df901e84a896ff1ee720ad03377e0c8d8c2244fda79808aeeaff6316df1cb75c  python-$PYTHON_VERSION-embed-amd64.zip
+          0a7e80914709a9f3ebfccdb9d1d02a37e4ddb69bb7f80d6df1a7e95d54af9e58  python-$PYTHON_VERSION-embed-arm64.zip
+          3cc2bab367e185cdfb27501c4b30b1b0653c28d9f73df8dc91488e66ece5fa6b  zig.tar.xz
+          CHECKSUMS
+          sudo /usr/sbin/installer -pkg python-macos.pkg -target /
+          tar -xJf zig.tar.xz
+      - name: macOS en Windows bouwen
+        shell: bash
+        run: |
+          set -euo pipefail
+          /Library/Frameworks/Python.framework/Versions/3.14/bin/python3 -m venv ".venv"
+          .venv/bin/python -m pip install -r packaging/requirements.txt
+          OPENQUATT_BUILD_PYTHON="$PWD/.venv/bin/python" sh packaging/build_macos.sh
+          for arch in amd64 arm64; do
+            .venv/bin/python packaging/build_windows.py "$RUNNER_TEMP/python-$PYTHON_VERSION-embed-$arch.zip" \
+              --zig "$RUNNER_TEMP/zig-aarch64-macos-$ZIG_VERSION/zig"
+          done
+      - name: Gebundelde macOS-app starten en downloads klaarzetten
+        shell: bash
+        run: |
+          set -euo pipefail
+          "dist/macos/OpenQuatt CiC Insights.app/Contents/MacOS/OpenQuatt CiC Insights" --self-test
+          mkdir -p release-assets
+          cp dist/macos/*.zip dist/windows/*.exe release-assets/
+          cd release-assets
+          shasum -a 256 -- *.zip *.exe > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-downloads
+          path: release-assets/
+          if-no-files-found: error
+
+  windows-smoke:
+    needs: builds
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: windows-2025
+          - arch: arm64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: desktop-downloads
+          path: release-assets
+      - name: Gebundelde Windows-app starten
+        shell: pwsh
+        env:
+          APP_ARCH: ${{ matrix.arch }}
+        run: |
+          $scratch = Join-Path $env:RUNNER_TEMP "openquatt-native-smoke"
+          New-Item -ItemType Directory $scratch | Out-Null
+          $env:TEMP = $scratch
+          $env:TMP = $scratch
+          $exe = Join-Path $PWD "release-assets/OpenQuatt-CiC-Insights-Windows-${env:APP_ARCH}.exe"
+          $process = Start-Process -FilePath $exe -ArgumentList "--self-test" -PassThru
+          if (-not $process.WaitForExit(60000)) {
+            Stop-Process -Id $process.Id -Force
+            throw "De Windows-app stopte niet binnen een minuut."
+          }
+          if ($process.ExitCode -ne 0) {
+            throw "De Windows-app gaf exitcode $($process.ExitCode)."
+          }
+          if (Get-ChildItem -LiteralPath $scratch -Filter "OpenQuatt-CiC-*" -Directory) {
+            throw "De Windows-app liet een tijdelijke bundel achter."
+          }
