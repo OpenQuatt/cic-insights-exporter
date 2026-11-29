@@ -1,5 +1,7 @@
 # CiC-historie overzetten naar OpenQuatt
 
+<img src="assets/brand/openquatt-logo-horizontal-adaptive.svg" alt="OpenQuatt" width="420" />
+
 Met deze losse tool zet je dagelijkse energiehistorie uit de Quatt-cloud over naar OpenQuatt. De tool draait op je eigen computer.
 
 ## Downloaden
