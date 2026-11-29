@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 import mobile_config as config
 from discovery import RETRY_TIMEOUT, parse_cic_response, scan_lan
 from history import export_history
-from importer import ImporterServer, Session
+from importer import APP_VERSION, ImporterServer, Session
 from quatt import HttpFailure, ImporterError, Installation, JsonTransport, QuattClient, auth_failure_detail, cic_address
 
 
@@ -127,7 +127,13 @@ class ImporterTests(unittest.TestCase):
 
     def test_full_export_via_http_and_token_refresh(self):
         self.transport.expire = True
-        self.assertEqual(self.request("GET", "/")[0], 200)
+        status, _, page = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertRegex(APP_VERSION, r"^\d+\.\d+$")
+        self.assertIn(f"Versie {APP_VERSION}".encode("utf-8"), page)
+        self.assertNotIn(b"{{APP_VERSION}}", page)
+        self.assertIn(b'href="http://openquatt.local/?modal=history-import"', page)
+        self.assertIn("Instellingen → Gegevens bewaren → Beheren → Energiehistorie → Geavanceerd".encode("utf-8"), page)
         self.pair()
         self.assertEqual(self.request("POST", "/api/export", {
             "installation": "INS-B", "start": "2024-03-30", "end": "2024-04-02",

@@ -17,7 +17,10 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 APP_NAME = "OpenQuatt CiC Insights"
-FILES = ("desktop.py", "importer.py", "discovery.py", "quatt.py", "mobile_config.py", "history.py", "index.html", "style.css", "app.js", "LICENSE", "README.md")
+FILES = (
+    "desktop.py", "importer.py", "discovery.py", "quatt.py", "mobile_config.py", "history.py",
+    "index.html", "style.css", "app.js", "VERSION", "LICENSE", "README.md",
+)
 TARGETS = {"amd64": "x86_64-windows-gnu", "arm64": "aarch64-windows-gnu"}
 
 
